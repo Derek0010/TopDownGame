@@ -1,15 +1,19 @@
 import pygame
 from constants import *
 from player import Player
+from rooms import Level
 
 pygame.init()
 
-WIDTH, HEIGHT = 800, 600
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Basic Pygame")
+window = pygame.display.set_mode((WIDTH * SCALE, HEIGHT * SCALE)) # What the user sees
+pygame.display.set_caption("Top Down Game")
+
+screen = pygame.Surface((WIDTH, HEIGHT)) # The game surface before it is scaled
+
 clock = pygame.time.Clock()
 
 player = Player()
+level = Level()
 
 running = True
 while running:
@@ -26,10 +30,14 @@ while running:
 
     # --- Draw ---
     screen.fill((20, 20, 30))
+    level.draw(screen)
     player.draw(screen)
 
-    pygame.display.flip()
+    # --- Scale ---
+    screen_scaled = pygame.transform.scale_by(screen, SCALE)
+    window.blit(screen_scaled, (0, HUD_HEIGHT * SCALE))
 
+    pygame.display.flip()
     clock.tick(FPS)
 
 pygame.quit()

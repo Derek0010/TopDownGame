@@ -3,7 +3,7 @@ from constants import *
 
 class Player:
     def __init__(self):
-        self.surface = pygame.surface.Surface((50,50))
+        self.surface = pygame.Surface((TILE_SIZE,TILE_SIZE))
         self.surface.fill("white")
         self.rect = self.surface.get_rect(topleft = (100,100))
         self.speed = PLAYER_SPEED

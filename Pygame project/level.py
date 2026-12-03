@@ -1,3 +1,4 @@
+import pygame
 from constants import *
 from rooms import *
 
@@ -9,6 +10,8 @@ class Level:
         self.current_room = (0,0)
         self.new_player_pos = (0,0)
 
+        self.get_room_collisions()
+
     def return_collide_tiles(self):
         return self.collide_tiles
 
@@ -19,6 +22,7 @@ class Level:
                 if room == (self.current_room[0] + 1, self.current_room[1]): # If there is a valid room in that direction 
                     self.current_room = room                                 # Load it
                     self.new_player_pos.x = 0                                # Set the players new location
+                    self.get_room_collisions()                               
                     break                                     
                 else:                                                        # If there is no valid room
                     self.new_player_pos.x = WIDTH - TILE_SIZE                     # Stick the player to the edge of the screen
@@ -28,6 +32,7 @@ class Level:
                 if room == (self.current_room[0] - 1, self.current_room[1]):
                     self.current_room = room
                     self.new_player_pos.x = WIDTH - TILE_SIZE
+                    self.get_room_collisions()
                     break
                 else:
                     self.new_player_pos.x = 0
@@ -38,6 +43,7 @@ class Level:
                 if room == (self.current_room[0], self.current_room[1] + 1):
                     self.current_room = room
                     self.new_player_pos.y = 0
+                    self.get_room_collisions()
                     break
                 else:
                     self.new_player_pos.y = HEIGHT - TILE_SIZE
@@ -47,6 +53,7 @@ class Level:
                 if room == (self.current_room[0], self.current_room[1] - 1):
                     self.current_room = room
                     self.new_player_pos.y = HEIGHT - TILE_SIZE
+                    self.get_room_collisions()
                     break
                 else:
                     self.new_player_pos.y = 0
@@ -58,7 +65,7 @@ class Level:
 
         return self.new_player_pos # Returns player position, can be unchanged
 
-    def draw(self, screen):
+    def get_room_collisions(self):
         self.collide_tiles.clear()
         for y, row in enumerate(valid_rooms[self.current_room]):
             for x, tile in enumerate(row):
@@ -68,5 +75,10 @@ class Level:
                     self.color = self.tile_types[1]
                 elif tile == "B":
                     self.color = self.tile_types[2]
+                rect = pygame.Rect((x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE))
+                self.collide_tiles.append((rect))
 
-                self.collide_tiles.append(pygame.draw.rect(screen, self.color, (x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE), 1))
+
+    def draw(self, screen):
+        for tile in self.collide_tiles:
+            pygame.draw.rect(screen, self.color, tile, 1)

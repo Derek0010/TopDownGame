@@ -8,12 +8,7 @@ class Player:
         self.rect = self.surface.get_rect(topleft = (100,100))
         self.speed = PLAYER_SPEED
 
-    def change_location(self, new_location): # Moves the player to any new location in one frame
-        self.rect.x, self.rect.y = new_location[0], new_location[1]
-
     def move_verticle(self):
-        self.keys = pygame.key.get_pressed()
-
         if self.keys[pygame.K_UP]:
             self.rect.y -= self.speed
         if self.keys[pygame.K_DOWN]:
@@ -47,6 +42,8 @@ class Player:
         return self.rect
 
     def update(self, objects):
+       self.keys = pygame.key.get_pressed()
+
        self.move_verticle()
        self.check_collision_verticle(objects)
 

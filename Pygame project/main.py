@@ -27,7 +27,7 @@ while running:
 
     # --- Update ---
     player.update(level.return_collide_tiles()) # checks player collision with level objects
-    player.change_location(level.update(player.return_position())) # Changes player position if a new room is loaded
+    level.update(player.return_position()) # Changes player position if a new room is loaded
     
 
     # --- Draw ---

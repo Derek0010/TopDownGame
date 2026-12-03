@@ -1,4 +1,3 @@
-import pygame
 
 FPS = 60
 TILE_SIZE = 16

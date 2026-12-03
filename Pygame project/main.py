@@ -1,14 +1,14 @@
 import pygame
 from constants import *
 from player import Player
-from rooms import Level
+from level import Level
 
 pygame.init()
 
-window = pygame.display.set_mode((WIDTH * SCALE, HEIGHT * SCALE)) # What the user sees
+window = pygame.display.set_mode((WIDTH * SCALE, TOTAL_HEIGHT * SCALE)) # What the user sees
 pygame.display.set_caption("Top Down Game")
 
-screen = pygame.Surface((WIDTH, HEIGHT)) # The game surface before it is scaled
+screen = pygame.Surface((WIDTH, TOTAL_HEIGHT)) # The game surface before it is scaled
 
 clock = pygame.time.Clock()
 
@@ -26,7 +26,9 @@ while running:
             running = False
 
     # --- Update ---
-    player.update()
+    player.update(level.return_collide_tiles()) # checks player collision with level objects
+    player.change_location(level.update(player.return_position())) # Changes player position if a new room is loaded
+    
 
     # --- Draw ---
     screen.fill((20, 20, 30))

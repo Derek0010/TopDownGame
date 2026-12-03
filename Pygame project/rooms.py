@@ -1,5 +1,3 @@
-import pygame
-from constants import *
 
 room_0_0 = [
     "                ",
@@ -8,27 +6,42 @@ room_0_0 = [
     "                ",
     "                ",
     "                ",
-    "         P      ",
-    "                ",
+    "        O       ",
+    "        O       ",
     "     OOOO       ",
     "                ",
     "                "
 ]
 
+room_1_0 = [
+    "                ",
+    "       B        ",
+    "                ",
+    "                ",
+    "                ",
+    "        O       ",
+    "        O       ",
+    "        O       ",
+    "        O       ",
+    "                ",
+    "                "
+]
 
-class Level:
-    def __init__(self):
-        self.tile_types = ["grey", "orange", "blue"]
-        self.color = self.tile_types[0]
+room_0_1 = [
+    "                ",
+    "                ",
+    "                ",
+    "                ",
+    "                ",
+    "        OO      ",
+    "  B     O       ",
+    "        O       ",
+    "        O       ",
+    "                ",
+    "                "
+]
 
-    def draw(self, screen):
-        for y, row in enumerate(room_0_0):
-            for x, tile in enumerate(row):
-                if tile == " ":
-                    self.color = self.tile_types[0]
-                elif tile == "O":
-                    self.color = self.tile_types[1]
-                elif tile == "B":
-                    self.color = self.tile_types[2]
 
-                pygame.draw.rect(screen, self.color, (x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE), 1)
+
+
+valid_rooms ={(0,0): room_0_0, (1,0): room_1_0, (0,1): room_0_1}

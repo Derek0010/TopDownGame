@@ -12,6 +12,8 @@ screen = pygame.Surface((WIDTH, TOTAL_HEIGHT)) # The game surface before it is s
 
 clock = pygame.time.Clock()
 
+game_state = "running"
+
 player = Player()
 level = Level()
 
@@ -26,8 +28,10 @@ while running:
             running = False
 
     # --- Update ---
-    player.update(level.return_collide_tiles()) # checks player collision with level objects
-    level.update(player.return_position()) # Changes player position if a new room is loaded
+    if game_state == "running":
+        player.update(level.return_collide_tiles()) # checks player collision with level objects and updates player position and action
+
+    game_state = level.check_for_update(player.return_position()) # Changes player position if a new room is loaded and returns new game state to freeze things
     
 
     # --- Draw ---

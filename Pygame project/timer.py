@@ -5,6 +5,9 @@ class Timer:
         self.current_time = 0
         self.running = False
 
+    def return_current_time(self):
+        return self.current_time
+
     def is_running(self):
         return self.running
 

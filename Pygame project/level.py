@@ -2,12 +2,15 @@ import pygame
 from constants import *
 from rooms import *
 from timer import Timer
+from enemies import EnemyManager
 
 class Level:
     def __init__(self):
         self.tile_types = ["grey", "orange", "blue"]
         self.color = self.tile_types[1]
         self.collide_tiles = [] # A list of all tiles that can be collided with
+        self.enemies_pos = [] # A list of all enemy positions on the map
+        self.enemy_manager = EnemyManager()
         self.current_room = (0,0) # Current room loaded cordinates
 
         self.new_player_pos = pygame.Rect(0, 0, TILE_SIZE, TILE_SIZE)
@@ -18,7 +21,9 @@ class Level:
         self.game_state = "running"
         self.transition_timer = Timer()
 
-        self.get_room_collisions()
+        self.get_room_entities()
+        if self.enemies_pos:
+            self.enemy_manager.build_enemies(self.enemies_pos)
 
     def return_collide_tiles(self):
         return self.collide_tiles
@@ -65,20 +70,26 @@ class Level:
                 else:
                     player_pos.y = 0
 
-    def get_room_collisions(self):
+    def get_room_entities(self):
         self.collide_tiles.clear()
+        self.enemies_pos.clear()
         for y, row in enumerate(valid_rooms[self.current_room]):
             for x, tile in enumerate(row):
                 if tile == " ":
                     continue
-                rect = pygame.Rect((x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE))
-                self.collide_tiles.append((rect))
+                elif tile == "E":
+                    rect = pygame.Rect((x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE))
+                    self.enemies_pos.append((rect))
+                elif tile == "O":
+                    rect = pygame.Rect((x*TILE_SIZE, y*TILE_SIZE, TILE_SIZE, TILE_SIZE))
+                    self.collide_tiles.append((rect))
 
     def check_for_update(self, player_pos):
         if self.game_state == "running":
             if self.check_left_right(player_pos) or self.check_up_down(player_pos):
                 self.game_state = "level transition"
                 self.collide_tiles.clear()
+                self.enemy_manager.clear_enemies()
 
         if self.game_state == "level transition":
             if not self.transition_timer.is_running():
@@ -99,14 +110,15 @@ class Level:
 
             if self.transition_timer.is_up():
                 self.game_state = "running"
-                self.player_dir = "none"
                 self.update() # Loads collision after player has been moved
 
         return self.game_state
 
     def update(self):
-        self.get_room_collisions()
+        self.get_room_entities()
+        self.enemy_manager.build_enemies(self.enemies_pos)
 
     def draw(self, screen):
         for tile in self.collide_tiles:
             pygame.draw.rect(screen, self.color, tile, 1)
+        self.enemy_manager.draw(screen)

@@ -2,6 +2,7 @@ import pygame
 from constants import *
 from player import Player
 from level import Level
+from enemies import EnemyManager
 
 pygame.init()
 
@@ -36,8 +37,9 @@ while running:
 
     # --- Draw ---
     screen.fill((20, 20, 30))
-    level.draw(screen)
+
     player.draw(screen)
+    level.draw(screen)
 
     # --- Scale ---
     screen_scaled = pygame.transform.scale_by(screen, SCALE)

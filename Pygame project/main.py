@@ -2,7 +2,6 @@ import pygame
 from constants import *
 from player import Player
 from level import Level
-from enemies import EnemyManager
 
 pygame.init()
 
@@ -30,7 +29,7 @@ while running:
 
     # --- Update ---
     if game_state == "running":
-        player.update(level.return_collide_tiles()) # checks player collision with level objects and updates player position and action
+        player.update(*level.return_collide_entities()) # checks player collision with level objects and updates player position and action
 
     game_state = level.check_for_update(player.return_position()) # Changes player position if a new room is loaded and returns new game state to freeze things
     

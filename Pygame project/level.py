@@ -25,8 +25,8 @@ class Level:
         if self.enemies_pos:
             self.enemy_manager.build_enemies(self.enemies_pos)
 
-    def return_collide_tiles(self):
-        return self.collide_tiles
+    def return_collide_entities(self):
+        return self.collide_tiles, self.enemy_manager.return_enemies()
 
     def check_left_right(self, player_pos):
         if player_pos.x > WIDTH - TILE_SIZE:                                 # Which direction the player is trying to go

@@ -34,7 +34,7 @@ while running:
     game_state = level.check_for_update(player.return_position()) # Changes player position if a new room is loaded and returns new game state to freeze things
     
 
-    # --- Draw ---
+    # --- Draw Game ---
     screen.fill((20, 20, 30))
 
     player.draw(screen)
@@ -43,6 +43,8 @@ while running:
     # --- Scale ---
     screen_scaled = pygame.transform.scale_by(screen, SCALE)
     window.blit(screen_scaled, (0, HUD_HEIGHT * SCALE))
+    
+    player.draw_hud(window)
 
     pygame.display.flip()
     clock.tick(FPS)

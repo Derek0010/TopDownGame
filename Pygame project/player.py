@@ -4,10 +4,15 @@ from timer import Timer
 
 class Player:
     def __init__(self):
+        self.load_images()
+
         self.surface = pygame.Surface((TILE_SIZE,TILE_SIZE))
         self.surface.fill("white")
         self.rect = self.surface.get_rect(topleft = (100,100))
         self.pos = pygame.Vector2(100,100)
+
+        self.max_health = PLAYER_HEALTH
+        self.health = self.max_health
 
         self.speed = PLAYER_SPEED
         self.direction = "north"
@@ -19,6 +24,12 @@ class Player:
         self.attack_length = Timer()
         self.attack_cooldown = Timer()
         self.sword_rect = None
+
+    def load_images(self):
+        self.health_image = pygame.image.load("Pygame project/Assets/HUD/Health Full.png").convert_alpha()
+        self.health_image = pygame.transform.scale(self.health_image, (TILE_SIZE*SCALE, TILE_SIZE*SCALE))
+        self.empty_health_image = pygame.image.load("Pygame project/Assets/HUD/Health Empty.png").convert_alpha()
+        self.empty_health_image = pygame.transform.scale(self.empty_health_image, (TILE_SIZE*SCALE, TILE_SIZE*SCALE))
 
     def move_vertical(self):
         if self.can_move:
@@ -69,12 +80,13 @@ class Player:
             self.knockback = pygame.Vector2(0,0)
             for enemy in enemies:
                 if self.rect.colliderect(enemy):
+                    self.health -= 1
                     self.knockback_timer.set_timer(CONTROL_LOSS_DURATION)
                     self.knockback = self.get_knockback(enemy)
                     self.knockback *= KNOCKBACK_STRENGTH
 
     def return_position(self):
-        return self.rect
+        return self.pos
 
     def get_knockback(self, enemy):
         vector1 = pygame.Vector2(self.rect.x, self.rect.y)
@@ -93,7 +105,7 @@ class Player:
         else:
             self.can_move = False
 
-    def attack(self):
+    def attack(self, enemies):
         if self.direction == "north":
             self.sword_rect = pygame.Rect(self.rect.x + TILE_SIZE / 3, self.rect.y - TILE_SIZE, TILE_SIZE / 2, TILE_SIZE)
         elif self.direction == "south":
@@ -103,7 +115,12 @@ class Player:
         elif self.direction == "east":
             self.sword_rect = pygame.Rect(self.rect.x + TILE_SIZE, self.rect.y + TILE_SIZE / 3, TILE_SIZE, TILE_SIZE / 2)
 
-    def update_attack(self):
+        for enemy in enemies:
+            if self.sword_rect.colliderect(enemy):
+                enemies.remove(enemy)
+
+
+    def update_attack(self, enemies):
         self.attack_cooldown.update()
         self.attack_length.update()
 
@@ -111,22 +128,17 @@ class Player:
             if self.attack_cooldown.is_up() and self.can_move:
                 self.attack_length.set_timer(ATTACK_TIME_LENGTH)
                 self.attack_cooldown.set_timer(ATTACK_COOLDOWN)
-                self.attack()
+                self.attack(enemies)
 
         if self.attack_length.is_up():
             self.sword_rect = None
 
     def update(self, tiles, enemies):
-
         self.keys = pygame.key.get_pressed()
-
-        # If player is moved by its rect by level
-        if round(self.pos) != (self.rect.x, self.rect.y):
-            self.pos = pygame.Vector2(self.rect.x, self.rect.y)
 
         self.knockback *= FRICTION
 
-        self.update_attack()
+        self.update_attack(enemies)
 
         self.check_collision_enemies(enemies)
 
@@ -138,7 +150,16 @@ class Player:
         self.move_horizontal()
         self.check_collision_horizontal(tiles)
 
+    def draw_hud(self, window):
+        for i in range(self.max_health):
+            if i+1 <= self.health:
+                window.blit(self.health_image, (TILE_SIZE + i * TILE_SIZE*SCALE, HUD_HEIGHT/4, 0,0))
+            elif i+1 > self.health:
+                window.blit(self.empty_health_image, (TILE_SIZE + i * TILE_SIZE*SCALE, HUD_HEIGHT/4, 0,0))
+        
+
     def draw(self, screen):
+        self.rect.x, self.rect.y = self.pos.x, self.pos.y
         screen.blit(self.surface, self.rect)
         if self.sword_rect:
             pygame.draw.rect(screen, "red", (self.sword_rect), 1)

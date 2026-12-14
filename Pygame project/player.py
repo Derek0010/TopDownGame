@@ -6,16 +6,14 @@ class Player:
     def __init__(self):
         self.load_images()
 
-        self.surface = pygame.Surface((TILE_SIZE,TILE_SIZE))
-        self.surface.fill("white")
-        self.rect = self.surface.get_rect(topleft = (100,100))
+        self.direction = "north"
+        self.rect = self.player_sprites["Player idle"][self.direction].get_rect(topleft = (100,100))
         self.pos = pygame.Vector2(100,100)
 
         self.max_health = PLAYER_HEALTH
         self.health = self.max_health
 
         self.speed = PLAYER_SPEED
-        self.direction = "north"
         self.can_move = True
 
         self.knockback_timer = Timer()
@@ -30,6 +28,19 @@ class Player:
         self.health_image = pygame.transform.scale(self.health_image, (TILE_SIZE*SCALE, TILE_SIZE*SCALE))
         self.empty_health_image = pygame.image.load("Pygame project/Assets/HUD/Health Empty.png").convert_alpha()
         self.empty_health_image = pygame.transform.scale(self.empty_health_image, (TILE_SIZE*SCALE, TILE_SIZE*SCALE))
+
+        self.player_sprites = {"Player idle": {}, "Sword": {}}
+        # Idle player sprites
+        for direction in ("north", "south", "east", "west"):
+            path = "Pygame project/Assets/Player/Idle/" + direction + ".png"
+            self.player_sprites["Player idle"][direction] = pygame.image.load(path).convert_alpha()
+
+        # Sword
+        for direction in ("north", "south", "east", "west"):
+            path = "Pygame project/Assets/Player/Sword/" + direction + ".png"
+            self.player_sprites["Sword"][direction] = pygame.image.load(path).convert_alpha()
+
+
 
     def move_vertical(self):
         if self.can_move:
@@ -107,13 +118,13 @@ class Player:
 
     def attack(self, enemies):
         if self.direction == "north":
-            self.sword_rect = pygame.Rect(self.rect.x + TILE_SIZE / 3, self.rect.y - TILE_SIZE, TILE_SIZE / 2, TILE_SIZE)
+            self.sword_rect = pygame.Rect(self.rect.x + TILE_SIZE / 4, self.rect.y - TILE_SIZE, TILE_SIZE / 2, TILE_SIZE)
         elif self.direction == "south":
-            self.sword_rect = pygame.Rect(self.rect.x + TILE_SIZE / 3, self.rect.y + TILE_SIZE, TILE_SIZE / 2, TILE_SIZE)
+            self.sword_rect = pygame.Rect(self.rect.x + TILE_SIZE / 4, self.rect.y + TILE_SIZE, TILE_SIZE / 2, TILE_SIZE)
         elif self.direction == "west":
-            self.sword_rect = pygame.Rect(self.rect.x - TILE_SIZE, self.rect.y + TILE_SIZE / 3, TILE_SIZE, TILE_SIZE / 2)
+            self.sword_rect = pygame.Rect(self.rect.x - TILE_SIZE, self.rect.y + TILE_SIZE / 4, TILE_SIZE, TILE_SIZE / 2)
         elif self.direction == "east":
-            self.sword_rect = pygame.Rect(self.rect.x + TILE_SIZE, self.rect.y + TILE_SIZE / 3, TILE_SIZE, TILE_SIZE / 2)
+            self.sword_rect = pygame.Rect(self.rect.x + TILE_SIZE, self.rect.y + TILE_SIZE / 4, TILE_SIZE, TILE_SIZE / 2)
 
         for enemy in enemies:
             if self.sword_rect.colliderect(enemy):
@@ -144,11 +155,12 @@ class Player:
 
         self.check_can_move()
  
-        self.move_vertical()
-        self.check_collision_vertical(tiles)
- 
         self.move_horizontal()
         self.check_collision_horizontal(tiles)
+
+        self.move_vertical()
+        self.check_collision_vertical(tiles)
+
 
     def draw_hud(self, window):
         for i in range(self.max_health):
@@ -157,11 +169,14 @@ class Player:
             elif i+1 > self.health:
                 window.blit(self.empty_health_image, (TILE_SIZE + i * TILE_SIZE*SCALE, HUD_HEIGHT/4, 0,0))
         
-
     def draw(self, screen):
         self.rect.x, self.rect.y = self.pos.x, self.pos.y
-        screen.blit(self.surface, self.rect)
+
+        sprite = self.player_sprites["Player idle"][self.direction]
+        sword_sprite = self.player_sprites["Sword"][self.direction]
+
+        screen.blit(sprite, self.rect)
         if self.sword_rect:
-            pygame.draw.rect(screen, "red", (self.sword_rect), 1)
+            screen.blit(sword_sprite, self.sword_rect)
 
         

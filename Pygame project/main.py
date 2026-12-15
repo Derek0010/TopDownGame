@@ -37,8 +37,8 @@ while running:
     # --- Draw Game ---
     screen.fill((20, 20, 30))
 
-    player.draw(screen)
     level.draw(screen)
+    player.draw(screen)
 
     # --- Scale ---
     screen_scaled = pygame.transform.scale_by(screen, SCALE)

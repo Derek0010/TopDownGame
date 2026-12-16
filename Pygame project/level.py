@@ -6,6 +6,8 @@ from enemies import EnemyManager
 
 class Level:
     def __init__(self):
+        self.debug_show_collisions = False
+
         self.tile_types = ["grey", "orange", "blue"]
         self.color = self.tile_types[1]
 
@@ -160,7 +162,9 @@ class Level:
         screen.blit(self.current_background, (self.room_pos.x, self.room_pos.y, 0, 0))
         if self.prev_background:
             screen.blit(self.prev_background, (self.prev_room_pos.x, self.prev_room_pos.y, 0, 0))
+            
+        if self.debug_show_collisions:
+            for tile in self.collide_tiles:
+                pygame.draw.rect(screen, self.color, tile, 1)
 
-        for tile in self.collide_tiles:
-            pygame.draw.rect(screen, self.color, tile, 1)
         self.enemy_manager.draw(screen)
